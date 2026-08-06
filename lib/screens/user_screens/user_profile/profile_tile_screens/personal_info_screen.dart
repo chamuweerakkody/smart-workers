@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:smart_workers/components/custom_button.dart';
 import 'package:smart_workers/components/custom_text.dart';
 import 'package:smart_workers/components/custom_textfield.dart';
+import 'package:smart_workers/database/database_helper.dart';
+import 'package:smart_workers/helpers/session_manager.dart';
+import 'package:smart_workers/helpers/snack_bar.dart';
 import 'package:smart_workers/screens/user_screens/user_profile/profile_tile_screens/widgets/profile_tile_screen_header.dart';
 import 'package:smart_workers/utils/constants/app_colors.dart';
 
@@ -13,19 +18,28 @@ class PersonalInfoScreen extends StatefulWidget {
 }
 
 class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
-  // Pre-filled with your profile's provider data details
-  final TextEditingController _nameController = TextEditingController(text: "Chamudi Weerakkody");
-  final TextEditingController _emailController = TextEditingController(text: "chamudiweerakkody01@gmail.com");
-  final TextEditingController _phoneController = TextEditingController(text: "+94 77 44 35 131");
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _idNumberController = TextEditingController();
 
-  // Changed to false so it loads the beautiful tiles first!
   bool isEditing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController.text = SessionManager.userName;
+    _emailController.text = SessionManager.userEmail;
+    _phoneController.text = SessionManager.userPhone;
+    _idNumberController.text = SessionManager.userIdNumber;
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    _idNumberController.dispose();
     super.dispose();
   }
 
@@ -38,12 +52,11 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProfileTileScreenHeader(text: "Personal Information"),
+              const ProfileTileScreenHeader(text: "Personal Information"),
               
               const SizedBox(height: 10),
 
               Container(
-                // Dropped bottom padding from 400 down to 30 to prevent empty scroll space layout bugs
                 padding: const EdgeInsets.only(top: 20, left: 20, right: 20, bottom: 30),
                 margin: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
@@ -63,6 +76,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
 
                     // First State (!isEditing): Displays information tiles first
                     if (!isEditing) ...[
+                      infoTile(Icons.badge_rounded, "ID", _idNumberController.text),
                       infoTile(Icons.person_rounded, "Full Name", _nameController.text),
                       infoTile(Icons.email_rounded, "Email Address", _emailController.text),
                       infoTile(Icons.phone_iphone_rounded, "Phone Number", _phoneController.text),
@@ -94,6 +108,18 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                         color: AppColors.primaryColor,
                         containerColor: AppColors.beige,
                         icon: Icons.phone_android_rounded,
+                        keyboardType: TextInputType.phone,
+                        maxLength: 10,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      ),
+                      const SizedBox(height: 15),
+                      CustomTextField(
+                        controller: _idNumberController,
+                        hintText: "ID Number",
+                        labelText: "ID Number",
+                        color: AppColors.primaryColor,
+                        containerColor: AppColors.beige,
+                        icon: Icons.badge_outlined,
                       ),
                     ],
 
@@ -101,9 +127,56 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
 
                     Center(
                       child: CustomButton(
-                        // Custom dynamic text labels exactly as you requested
                         text: isEditing ? "Update Your Profile" : "Edit Your Profile",
-                        onTap: () {
+                        onTap: () async {
+                          if (isEditing) {
+                            final name = _nameController.text.trim();
+                            final email = _emailController.text.trim();
+                            final phone = _phoneController.text.trim();
+                            final idNumber = _idNumberController.text.trim();
+
+                            if (name.isEmpty || phone.isEmpty) {
+                              SnackBarr.showSnackBar(
+                                context,
+                                "Name and phone number cannot be empty.",
+                                type: AnimatedSnackBarType.warning,
+                              );
+                              return;
+                            }
+
+                            if (phone.length != 10 || !RegExp(r'^\d{10}$').hasMatch(phone)) {
+                              SnackBarr.showSnackBar(
+                                context,
+                                "Phone number must be exactly 10 digits.",
+                                type: AnimatedSnackBarType.warning,
+                              );
+                              return;
+                            }
+
+                            // Save to SQLite
+                            await DatabaseHelper.instance.updateUserPersonalInfo(
+                              userId: SessionManager.userId,
+                              name: name,
+                              email: email,
+                              phone: phone,
+                              idNumber: idNumber,
+                            );
+
+                            // Update in-memory session manager
+                            SessionManager.updatePersonalInfo(
+                              name: name,
+                              email: email,
+                              phone: phone,
+                              idNumber: idNumber,
+                            );
+
+                             if (!mounted) return;
+                            SnackBarr.showSnackBar(
+                              context,
+                              "Profile updated successfully!",
+                              type: AnimatedSnackBarType.success,
+                            );
+                          }
                           setState(() {
                             isEditing = !isEditing; 
                           });

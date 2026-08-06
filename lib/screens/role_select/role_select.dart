@@ -5,6 +5,8 @@ import 'package:smart_workers/helpers/navigate.dart';
 import 'package:smart_workers/screens/auth/signup.dart';
 import 'package:smart_workers/utils/constants/app_colors.dart';
 
+import 'package:smart_workers/screens/admin/admin_dashboard.dart';
+
 class RoleSelect extends StatefulWidget {
   const RoleSelect({super.key});
 
@@ -13,6 +15,95 @@ class RoleSelect extends StatefulWidget {
 }
 
 class _RoleSelectState extends State<RoleSelect> {
+  final TextEditingController _passcodeController = TextEditingController();
+
+  @override
+  void dispose() {
+    _passcodeController.dispose();
+    super.dispose();
+  }
+
+  void _showAdminPasscodeDialog() {
+    _passcodeController.clear();
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: AppColors.darkBrown,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          title: CustomText(
+            "Admin Access",
+            color: AppColors.yellow,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            textAlign: TextAlign.center,
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomText(
+                "Enter secret admin passcode to continue",
+                color: AppColors.beige,
+                fontSize: 14,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _passcodeController,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                style: TextStyle(color: AppColors.yellow, fontSize: 20, letterSpacing: 5),
+                decoration: InputDecoration(
+                  counterText: "",
+                  filled: true,
+                  fillColor: AppColors.primaryColor,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: AppColors.yellow),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: AppColors.yellow, width: 2),
+                  ),
+                  hintText: "••••",
+                  hintStyle: TextStyle(color: AppColors.ash, fontSize: 20),
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: CustomText("Cancel", color: AppColors.beige, fontWeight: FontWeight.bold),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.yellow,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () {
+                if (_passcodeController.text == "8888") {
+                  Navigator.pop(context);
+                  Navigate.navigateTo(context, const AdminDashboard());
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Incorrect passcode. Access Denied."),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              },
+              child: CustomText("Verify", color: AppColors.darkBrown, fontWeight: FontWeight.bold),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,9 +112,14 @@ class _RoleSelectState extends State<RoleSelect> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Spacer(),
-          Center(child: AppLogo()),
-          Spacer(),
+          const Spacer(),
+          Center(
+            child: GestureDetector(
+              onLongPress: _showAdminPasscodeDialog,
+              child: AppLogo(),
+            ),
+          ),
+          const Spacer(),
           Row(
             children: [
               SizedBox(width: 20),

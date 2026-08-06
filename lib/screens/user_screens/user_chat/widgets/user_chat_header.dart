@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:smart_workers/components/common_back_button.dart';
 import 'package:smart_workers/components/custom_text.dart';
+import 'package:smart_workers/components/avatar_widget.dart';
 import 'package:smart_workers/utils/constants/app_colors.dart';
 
 class UserChatHeader extends StatelessWidget {
   const UserChatHeader({
+    required this.contactName,
+    this.profilePicture = 'default',
     super.key,
   });
+
+  final String contactName;
+  final String profilePicture;
 
   @override
   Widget build(BuildContext context) {
@@ -14,14 +20,21 @@ class UserChatHeader extends StatelessWidget {
       child: Row(
         children: [
           CommonBackButton(),
-          SizedBox(width: 3),
-          Image.asset("assets/icons/profile.png", height: 55, width: 55),
-          SizedBox(width: 10),
-          CustomText(
-            "John Silva",
-            color: AppColors.primaryColor,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+          const SizedBox(width: 3),
+          AvatarWidget(
+            avatarType: profilePicture,
+            size: 55,
+            iconSize: 32,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: CustomText(
+              contactName,
+              color: AppColors.primaryColor,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_workers/components/custom_text.dart';
+import 'package:smart_workers/screens/user_screens/user_chat/user_chat.dart';
 import 'package:smart_workers/screens/user_screens/user_profile/profile_tile_screens/widgets/profile_tile_screen_header.dart';
 import 'package:smart_workers/utils/constants/app_colors.dart';
 
@@ -18,13 +19,13 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            ProfileTileScreenHeader(text: "Help Center"),
-            SizedBox(height: 15),
+            const ProfileTileScreenHeader(text: "Help Center"),
+            const SizedBox(height: 15),
             Expanded(
               child: SingleChildScrollView(
                 child: Container(
-                  padding: EdgeInsets.fromLTRB(15, 10, 15, 250),
-                  margin: EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.fromLTRB(15, 10, 15, 250),
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
                     color: AppColors.beige,
                     borderRadius: BorderRadius.circular(8),
@@ -38,28 +39,30 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
                 
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          HelpCenterChatCallCard(
+                      Center(
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const UserChat(
+                                  contactId: -99,
+                                  contactName: "Customer Support",
+                                ),
+                              ),
+                            );
+                          },
+                          child: const HelpCenterChatCallCard(
                             icon: Icons.chat_bubble_outline_rounded,
                             mainTitle: "Chat with us",
                             subTitle: "Response in 5m",
                           ),
-                
-                          SizedBox(width: 15),
-                
-                          HelpCenterChatCallCard(
-                            icon: Icons.call_outlined,
-                            mainTitle: "Call Support",
-                            subTitle: "Available 24/7",
-                          ),
-                        ],
+                        ),
                       ),
                 
-                      SizedBox(height: 30),
+                      const SizedBox(height: 30),
                 
                       CustomText(
                         "Frequently Asked Questions",
@@ -67,25 +70,25 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                 
-                      FAQCard(
+                      const FAQCard(
                         question: "How to cancel my booking?",
                         answer:
-                            "Go to 'Bookings Page', select your active job, and tap 'Cancel Booki'. Note: Cancellations within 2 hours may incur a fee.",
+                            "Go to 'Bookings Page', select your active job, and tap 'Cancel Booking'. Note: Cancellations within 2 hours may incur a fee.",
                       ),
-                      FAQCard(
+                      const FAQCard(
                         question: "How do I pay the handyman?",
-                        answer: "Payment can be handled securely through the app once the job is marked as complete by the worker. You can also pay the worker by cash.",
-                        ),
-                      FAQCard(
+                        answer: "Payment is handled securely through the app once the job details are confirmed. You can enter or select your saved cards at booking time.",
+                      ),
+                      const FAQCard(
                         question: "My handyman hasn't arrived",
-                        answer: "Please use the 'Chat' feature to contact them. If they don't respond within 15 minutes, tap 'Call Support' above.",
-                        ),
-                      FAQCard(
+                        answer: "Please use the 'Chat' feature to contact them. If they don't respond within 15 minutes, please text customer support using the card above.",
+                      ),
+                      const FAQCard(
                         question: "Refund policy",
                         answer: "Refunds are processed within 3-5 business days if the service was not performed or significantly differs from the request.",
-                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -120,7 +123,6 @@ class _FAQCardState extends State<FAQCard> {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
             color: AppColors.ash.withOpacity(.2),
             offset: const Offset(0, 0),
             blurRadius: 10,
@@ -179,33 +181,34 @@ class HelpCenterChatCallCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(30),
+      width: 200,
+      padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
         color: AppColors.beige,
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            // ignore: deprecated_member_use
             color: AppColors.ash.withOpacity(.2),
             blurRadius: 10,
-            offset: Offset(0, 0),
+            offset: const Offset(0, 0),
           ),
         ],
       ),
       child: Column(
         children: [
           Icon(icon, color: AppColors.darkBrown, size: 30),
+          const SizedBox(height: 5),
           CustomText(
             mainTitle,
-            fontSize: 12,
+            fontSize: 14,
             color: AppColors.darkBrown,
             fontWeight: FontWeight.bold,
           ),
-
+          const SizedBox(height: 2),
           CustomText(
             subTitle,
             color: AppColors.ash,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
         ],

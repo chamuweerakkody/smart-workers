@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:smart_workers/components/common_back_button.dart';
 import 'package:smart_workers/components/custom_text.dart';
+import 'package:smart_workers/database/database_helper.dart';
+import 'package:smart_workers/helpers/session_manager.dart';
 import 'package:smart_workers/screens/user_screens/user_notifications/widgets/user_notifications_card.dart';
 import 'package:smart_workers/utils/constants/app_colors.dart';
 
@@ -12,6 +14,28 @@ class ProviderNotifications extends StatefulWidget {
 }
 
 class _ProviderNotificationsState extends State<ProviderNotifications> {
+  List<Map<String, dynamic>> _notifications = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotifications();
+  }
+
+  void _loadNotifications() async {
+    final userId = SessionManager.userId;
+    final list = await DatabaseHelper.instance.getNotificationsFor(userId);
+    
+    if (mounted) {
+      setState(() {
+        _notifications = list;
+        _isLoading = false;
+      });
+      await DatabaseHelper.instance.markNotificationsAsRead(userId);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -20,15 +44,27 @@ class _ProviderNotificationsState extends State<ProviderNotifications> {
         child: Center(
           child: Column(
             children: [
-              NotificationsScreenHeader(text: "Notifications"),
+              const NotificationsScreenHeader(text: "Notifications"),
 
               Expanded(
-                child: ListView.builder(
-                  itemBuilder: (context, index) {
-                    return UserNotificationsCard();
-                  },
-                  itemCount: 5,
-                ),
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _notifications.isEmpty
+                        ? Center(
+                            child: CustomText(
+                              "No notifications yet.",
+                              color: AppColors.ash,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          )
+                        : ListView.builder(
+                            itemBuilder: (context, index) {
+                              final notif = _notifications[index];
+                              return UserNotificationsCard(notification: notif);
+                            },
+                            itemCount: _notifications.length,
+                          ),
               ),
             ],
           ),
@@ -50,7 +86,7 @@ class NotificationsScreenHeader extends StatelessWidget {
         Row(
           children: [
             CommonBackButton(color: AppColors.darkBrown),
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
             CustomText(
               text,
               color: AppColors.darkBrown,
@@ -63,7 +99,7 @@ class NotificationsScreenHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Divider(thickness: 2, color: AppColors.darkBrown),
         ),
-        SizedBox(height: 5),
+        const SizedBox(height: 5),
       ],
     );
   }

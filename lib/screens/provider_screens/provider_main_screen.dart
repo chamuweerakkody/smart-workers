@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:smart_workers/database/database_helper.dart';
+import 'package:smart_workers/helpers/session_manager.dart';
 import 'package:smart_workers/screens/provider_screens/provider_chat/provider_inbox.dart';
 import 'package:smart_workers/screens/provider_screens/provider_home/provider_home.dart';
 import 'package:smart_workers/screens/provider_screens/provider_profile/provider_profile.dart';
@@ -19,6 +22,37 @@ class _ProviderMainScreenState extends State<ProviderMainScreen> {
     const ProviderInbox(),
     const ProviderProfile()
   ];
+
+  int _unreadChatCount = 0;
+  Timer? _badgeTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startBadgeTimer();
+  }
+
+  @override
+  void dispose() {
+    _badgeTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startBadgeTimer() {
+    _updateBadgeCount();
+    _badgeTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      _updateBadgeCount();
+    });
+  }
+
+  void _updateBadgeCount() async {
+    final count = await DatabaseHelper.instance.getUnreadMessageCount(SessionManager.userId);
+    if (mounted && count != _unreadChatCount) {
+      setState(() {
+        _unreadChatCount = count;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +87,7 @@ class _ProviderMainScreenState extends State<ProviderMainScreen> {
                   icon: Icons.chat_bubble_rounded,
                   size: 32,
                   isActive: activeIndex == 2,
+                  badgeCount: _unreadChatCount,
                   onTap: () {
                     TaskManager.activeTabNotifier.value = 2;
                   },
@@ -81,22 +116,55 @@ class BottomNavTile extends StatelessWidget {
     required this.onTap,
     required this.icon,
     required this.size,
+    this.badgeCount = 0,
   });
 
   final bool isActive;
   final Function() onTap;
   final IconData icon;
   final double size;
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onTap,
-      icon: Icon(
-        icon,
-        size: size,
-        color: isActive ? AppColors.primaryColor : AppColors.ash,
-      ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconButton(
+          onPressed: onTap,
+          icon: Icon(
+            icon,
+            size: size,
+            color: isActive ? AppColors.primaryColor : AppColors.ash,
+          ),
+        ),
+        if (badgeCount > 0)
+          Positioned(
+            right: 4,
+            top: 4,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: const BoxDecoration(
+                color: Colors.red,
+                shape: BoxShape.circle,
+              ),
+              constraints: const BoxConstraints(
+                minWidth: 18,
+                minHeight: 18,
+              ),
+              child: Center(
+                child: Text(
+                  '$badgeCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

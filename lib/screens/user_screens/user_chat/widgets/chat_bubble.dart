@@ -5,32 +5,35 @@ import 'package:smart_workers/utils/constants/app_colors.dart';
 
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
-    this.isSender = true,
+    required this.text,
+    required this.isSender,
+    required this.time,
     super.key,
   });
 
+  final String text;
   final bool isSender;
+  final String time;
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: isSender? CrossAxisAlignment.end : CrossAxisAlignment.start ,
+      crossAxisAlignment: isSender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         BubbleSpecialThree(
-          text: 'Hiiiiii',
-          color: isSender?AppColors.primaryColor : AppColors.beige,
-          tail: false,
-          textStyle: TextStyle(color: isSender? AppColors.beige : AppColors.primaryColor, fontSize: 16),
+          text: text,
+          color: isSender ? AppColors.primaryColor : AppColors.beige,
+          tail: true,
+          textStyle: TextStyle(color: isSender ? AppColors.beige : AppColors.primaryColor, fontSize: 16),
           isSender: isSender,
         ),
-    
         Padding(
-          padding: EdgeInsets.only(right: 20, left: 20),
+          padding: EdgeInsets.only(right: 25, left: 25, bottom: 4),
           child: CustomText(
-            "1 min ago",
-            fontSize: 11,
+            time,
+            fontSize: 10,
             fontWeight: FontWeight.w500,
-            color: AppColors.beige,
+            color: AppColors.beige.withOpacity(0.7),
           ),
         ),
       ],

@@ -11,6 +11,7 @@ class Calendar {
     return await showCalendarDatePicker2Dialog(
       context: context,
       config: CalendarDatePicker2WithActionButtonsConfig(
+        firstDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
         dayTextStyle: TextStyle(
           color: AppColors.primaryColor
         ),

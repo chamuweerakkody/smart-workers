@@ -2,8 +2,10 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_workers/components/app_logo.dart';
 import 'package:smart_workers/components/custom_text.dart';
-import 'package:smart_workers/helpers/navigate.dart';
+import 'package:smart_workers/helpers/session_manager.dart';
 import 'package:smart_workers/screens/onboarding/onboarding.dart';
+import 'package:smart_workers/screens/user_screens/user_main_screen.dart';
+import 'package:smart_workers/screens/provider_screens/provider_main_screen.dart';
 import 'package:smart_workers/utils/constants/app_colors.dart';
 
 class Splash extends StatefulWidget {
@@ -16,10 +18,47 @@ class Splash extends StatefulWidget {
 class _SplashState extends State<Splash> {
   @override
   void initState() {
-    Future.delayed(Duration(seconds: 5), () {
-      Navigate.navigateTo(context, OnBoarding());
-    });
     super.initState();
+    _checkSessionAndNavigate();
+  }
+
+  void _checkSessionAndNavigate() async {
+    final stopwatch = Stopwatch()..start();
+    
+    // Check and restore database session offline
+    bool hasSession = false;
+    try {
+      hasSession = await SessionManager.restoreSession();
+    } catch (e) {
+      debugPrint("Session restoration failed: $e");
+    }
+
+    final elapsed = stopwatch.elapsedMilliseconds;
+    final remainingDelay = 5000 - elapsed;
+    if (remainingDelay > 0) {
+      await Future.delayed(Duration(milliseconds: remainingDelay));
+    }
+
+    if (!mounted) return;
+
+    if (hasSession) {
+      if (SessionManager.userRole == "Smart User") {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const UserMainScreen()),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const ProviderMainScreen()),
+        );
+      }
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const OnBoarding()),
+      );
+    }
   }
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:smart_workers/utils/constants/app_colors.dart';
 
 class NameNumberTextField extends StatelessWidget {
@@ -6,12 +7,18 @@ class NameNumberTextField extends StatelessWidget {
     required this.icon,
     required this.hintText,
     required this.controller,
+    this.keyboardType,
+    this.maxLength,
+    this.inputFormatters,
     super.key,
   });
 
   final IconData icon;
   final String hintText;
   final TextEditingController controller;
+  final TextInputType? keyboardType;
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +42,11 @@ class NameNumberTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         cursorColor: AppColors.primaryColor,
+        keyboardType: keyboardType,
+        maxLength: maxLength,
+        inputFormatters: inputFormatters,
         decoration: InputDecoration(
+          counterText: "",
           prefixIcon: Icon(
             icon,
             color: AppColors.primaryColor,
