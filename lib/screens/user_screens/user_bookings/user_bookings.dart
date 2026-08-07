@@ -40,7 +40,7 @@ class _UserBookingsState extends State<UserBookings> {
   }
 
   void _cancelBooking(int bookingId) async {
-    // Show a confirmation dialog or execute instantly
+
     await DatabaseHelper.instance.updateBookingStatus(bookingId, 'CANCELLED', cancelledBy: 'customer');
     _loadBookings();
   }

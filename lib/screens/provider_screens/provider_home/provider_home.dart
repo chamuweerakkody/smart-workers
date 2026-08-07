@@ -36,7 +36,7 @@ class _ProviderHomeState extends State<ProviderHome> {
   void _loadDashboardData() async {
     final workerId = SessionManager.userId;
     
-    // 1. Fetch ALL bookings to compute Today's Earnings and Jobs Done
+
     final allList = await DatabaseHelper.instance.getBookingsForWorker(workerId, 'ALL');
     final todayStr = DateFormat('dd MMM yyyy').format(DateTime.now());
     
@@ -55,7 +55,7 @@ class _ProviderHomeState extends State<ProviderHome> {
 
         if (paymentDateStr == todayStr) {
           final totalPayment = b['total_payment'] ?? '';
-          // Only add card payments to Today's Earnings (Cash is paid physical hand-to-hand)
+
           if (totalPayment.toString().contains('Card')) {
             final basePay = (b['base_payment'] as num?)?.toDouble() ?? 0.0;
             final providerFee = (b['provider_fee'] as num?)?.toDouble() ?? 0.0;
@@ -65,7 +65,7 @@ class _ProviderHomeState extends State<ProviderHome> {
       }
     }
 
-    // Date/Time Parsing Helper for sorting
+
     DateTime parseBookingDateTime(Map<String, dynamic> b) {
       try {
         final dateStr = b['booking_date'] ?? '';
@@ -77,12 +77,12 @@ class _ProviderHomeState extends State<ProviderHome> {
       }
     }
 
-    // 2. Fetch Pending Bookings for New Opportunities (Sorted Ascending - soonest first)
+
     final pendingList = await DatabaseHelper.instance.getBookingsForWorker(workerId, 'PENDING');
     final sortedOpportunities = List<Map<String, dynamic>>.from(pendingList);
     sortedOpportunities.sort((a, b) => parseBookingDateTime(a).compareTo(parseBookingDateTime(b)));
 
-    // 3. Fetch Upcoming Schedule (ACCEPTED or STARTED) (Sorted Ascending - soonest first)
+
     final upcomingList = await DatabaseHelper.instance.getBookingsForWorker(workerId, 'ACCEPTED');
     final startedList = await DatabaseHelper.instance.getBookingsForWorker(workerId, 'STARTED');
     
@@ -94,7 +94,7 @@ class _ProviderHomeState extends State<ProviderHome> {
       nearest = allUpcoming.first;
     }
 
-    // 4. Load Unread Notifications
+
     final notificationList = await DatabaseHelper.instance.getNotificationsFor(workerId);
     final unreadCount = notificationList.where((n) => n['is_read'] == 0).length;
 
@@ -136,7 +136,7 @@ class _ProviderHomeState extends State<ProviderHome> {
       type: AnimatedSnackBarType.info,
     );
 
-    // Refresh Tasks State too so lists are in-sync
+
     await TaskManager.loadTasksFromDatabase();
     _loadDashboardData();
   }

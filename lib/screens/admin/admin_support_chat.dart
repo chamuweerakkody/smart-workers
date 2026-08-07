@@ -38,7 +38,7 @@ class _AdminSupportChatScreenState extends State<AdminSupportChatScreen> {
     super.initState();
     _loadUserProfile();
     _loadMessages();
-    // Refresh messages periodically to check for client replies
+  
     _refreshTimer = Timer.periodic(const Duration(seconds: 2), (_) => _loadMessages(silent: true));
   }
 
@@ -59,7 +59,7 @@ class _AdminSupportChatScreenState extends State<AdminSupportChatScreen> {
   }
 
   void _loadMessages({bool silent = false}) async {
-    // Support acts as the recipient of the client's messages, so mark messages from client to support as read
+
     await DatabaseHelper.instance.markMessagesAsRead(widget.supportId, widget.userId);
     final list = await DatabaseHelper.instance.getMessagesBetween(
       widget.userId,
@@ -92,7 +92,7 @@ class _AdminSupportChatScreenState extends State<AdminSupportChatScreen> {
   void _handleSendMessage(String text) async {
     if (text.trim().isEmpty) return;
 
-    // Send message as support ID (-99 or -100) to the client/worker
+
     await DatabaseHelper.instance.sendMessage(
       widget.supportId,
       widget.userId,
@@ -200,7 +200,7 @@ class _AdminSupportChatScreenState extends State<AdminSupportChatScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                             itemBuilder: (context, index) {
                               final msg = _messages[index];
-                              // Admin is the sender if sender_id matches supportId (-99 or -100)
+
                               final isSender = msg['sender_id'] == widget.supportId;
                               final time = DateFormat('hh:mm a').format(
                                 DateTime.fromMillisecondsSinceEpoch(msg['timestamp']),

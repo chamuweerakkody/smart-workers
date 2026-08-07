@@ -162,7 +162,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                               idNumber: idNumber,
                             );
 
-                            // Update in-memory session manager
+
                             SessionManager.updatePersonalInfo(
                               name: name,
                               email: email,

@@ -49,7 +49,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
       return;
     }
 
-    // Generate random 4-digit OTP
+
     final random = Random();
     final otp = (1000 + random.nextInt(9000)).toString();
     
@@ -58,7 +58,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
       _otpSent = true;
     });
 
-    // Display locally generated OTP in a dialogue box for offline convenience
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -184,7 +184,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                 const SizedBox(height: 50),
 
                 if (!_otpSent) ...[
-                  // Step 1: Input Phone Number
+
                   CustomText(
                     "Please enter your registered phone number. You will receive an offline OTP to reset your password.",
                     fontSize: 14,
@@ -208,7 +208,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                     onTap: _sendOtp,
                   ),
                 ] else if (_otpSent && !_otpVerified) ...[
-                  // Step 2: Verification of local OTP
+
                   CustomText(
                     "Enter the 4-digit local verification code sent to your phone:",
                     fontSize: 14,
@@ -229,7 +229,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                     onTap: _verifyOtp,
                   ),
                 ] else ...[
-                  // Step 3: Enter new password
+
                   CustomText(
                     "OTP verified successfully! Choose your new secure password below:",
                     fontSize: 14,

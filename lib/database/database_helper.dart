@@ -57,7 +57,6 @@ class DatabaseHelper {
     const integerDefaultZero = 'INTEGER DEFAULT 0';
     const realDefaultZero = 'REAL DEFAULT 0.0';
 
-    // Users table
     await db.execute('''
       CREATE TABLE users (
         id $idType,
@@ -74,7 +73,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Worker details table
     await db.execute('''
       CREATE TABLE worker_details (
         id $idType,
@@ -96,7 +94,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Worker services table
     await db.execute('''
       CREATE TABLE worker_services (
         id $idType,
@@ -111,7 +108,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Bookings table
     await db.execute('''
       CREATE TABLE bookings (
         id $idType,
@@ -136,7 +132,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Messages table
     await db.execute('''
       CREATE TABLE messages (
         id $idType,
@@ -150,7 +145,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Notifications table
     await db.execute('''
       CREATE TABLE notifications (
         id $idType,
@@ -163,7 +157,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Reviews table
     await db.execute('''
       CREATE TABLE reviews (
         id $idType,
@@ -179,7 +172,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // User cards table
     await db.execute('''
       CREATE TABLE user_cards (
         id $idType,
@@ -193,7 +185,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // User addresses table
     await db.execute('''
       CREATE TABLE user_addresses (
         id $idType,
@@ -204,7 +195,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Active session table
     await db.execute('''
       CREATE TABLE active_session (
         id $idType,
@@ -212,7 +202,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Services table
     await db.execute('''
       CREATE TABLE services (
         id $idType,
@@ -221,7 +210,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Seed Initial Data
     await _seedInitialData(db);
   }
 
@@ -240,9 +228,7 @@ class DatabaseHelper {
     }
   }
 
-  // --- GENERAL HELPER QUERIES ---
 
-  // Auth queries
   Future<Map<String, dynamic>?> login(String phone, String password, String role) async {
     final db = await instance.database;
     final hashedPassword = hashPassword(password);
@@ -262,7 +248,6 @@ class DatabaseHelper {
     userMapCopy['created_at'] = DateTime.now().toIso8601String().split('T')[0];
     final id = await db.insert('users', userMapCopy);
     
-    // If the role is Smart Worker, initialize their worker_details
     if (userMap['role'] == 'Smart Worker') {
       await db.insert('worker_details', {
         'user_id': id,
@@ -301,7 +286,6 @@ class DatabaseHelper {
     );
   }
 
-  // Service Provider Listing
   Future<List<Map<String, dynamic>>> getProvidersByService(String serviceName) async {
     final db = await instance.database;
     return await db.rawQuery('''
@@ -316,7 +300,6 @@ class DatabaseHelper {
     ''', [serviceName]);
   }
 
-  // Update Worker Business Details
   Future<void> updateWorkerDetails({
     required int userId,
     required String name,
@@ -328,10 +311,8 @@ class DatabaseHelper {
   }) async {
     final db = await instance.database;
     
-    // 1. Update Name in Users table
     await db.update('users', {'name': name}, where: 'id = ?', whereArgs: [userId]);
 
-    // 2. Update Worker details
     await db.update('worker_details', {
       'id_number': idNumber,
       'location': location,
@@ -339,7 +320,6 @@ class DatabaseHelper {
       'bio': bio,
     }, where: 'user_id = ?', whereArgs: [userId]);
 
-    // 3. Update Services: Remove all old services and insert new ones
     await db.delete('worker_services', where: 'worker_id = ?', whereArgs: [userId]);
     
     for (var entry in services.entries) {
@@ -375,7 +355,6 @@ class DatabaseHelper {
     return profile;
   }
 
-  // Booking CRUD
   Future<int> createBooking(Map<String, dynamic> booking) async {
     final db = await instance.database;
     final bookingCopy = Map<String, dynamic>.from(booking);
@@ -384,7 +363,6 @@ class DatabaseHelper {
     }
     final id = await db.insert('bookings', bookingCopy);
 
-    // Auto-create a notification for the worker
     await db.insert('notifications', {
       'user_id': booking['worker_id'],
       'title': 'New Booking Request',
@@ -393,7 +371,6 @@ class DatabaseHelper {
       'is_read': 0
     });
 
-    // Auto-create a notification for the customer (Client side)
     await db.insert('notifications', {
       'user_id': booking['user_id'],
       'title': 'Booking Placed Successfully',
@@ -405,7 +382,6 @@ class DatabaseHelper {
     return id;
   }
 
-  /// Adds extra time to an active booking and notifies the customer.
   Future<void> addExtraTime(int bookingId, double extraHours) async {
     final db = await instance.database;
     final rows = await db.query('bookings', where: 'id = ?', whereArgs: [bookingId]);
@@ -420,7 +396,6 @@ class DatabaseHelper {
     final isCard = totalPaymentStr.contains('Card');
     final paymentMethod = isCard ? 'Card' : 'Cash';
 
-    // Accumulate extra hours
     final newExtraHours = prevExtraHours + extraHours;
     final extraCharge = extraHours * hourlyRate;
     final newBasePay = prevBasePay + extraCharge;
@@ -438,7 +413,6 @@ class DatabaseHelper {
       'total_payment': newTotalPaymentStr,
     }, where: 'id = ?', whereArgs: [bookingId]);
 
-    // Notify the customer
     final userId = booking['user_id'] as int?;
     if (userId != null) {
       await db.insert('notifications', {
@@ -555,7 +529,6 @@ class DatabaseHelper {
             'timestamp': DateTime.now().millisecondsSinceEpoch,
             'is_read': 0
           });
-          // Also notify the customer
           await db.insert('notifications', {
             'user_id': booking['user_id'],
             'title': 'Booking Cancelled',
@@ -572,7 +545,6 @@ class DatabaseHelper {
             'timestamp': DateTime.now().millisecondsSinceEpoch,
             'is_read': 0
           });
-          // Also notify the worker
           await db.insert('notifications', {
             'user_id': booking['worker_id'],
             'title': 'Task Cancelled',
@@ -581,7 +553,6 @@ class DatabaseHelper {
             'is_read': 0
           });
         } else {
-          // Fallback if cancelledBy is not specified: notify both
           await db.insert('notifications', {
             'user_id': booking['worker_id'],
             'title': 'Task Cancelled',
@@ -598,7 +569,6 @@ class DatabaseHelper {
           });
         }
       } else {
-        // Notify the customer
         await db.insert('notifications', {
           'user_id': booking['user_id'],
           'title': 'Booking Status Update',
@@ -607,7 +577,6 @@ class DatabaseHelper {
           'is_read': 0
         });
 
-        // Also notify the worker
         await db.insert('notifications', {
           'user_id': booking['worker_id'],
           'title': 'Task Status Updated',
@@ -617,8 +586,6 @@ class DatabaseHelper {
         });
 
         if (newStatus == 'COMPLETED') {
-          // Only send immediate payment notifications if it was a Cash payment.
-          // Card payments trigger these notifications when the customer completes card payment post-job.
           if (booking['total_payment'].toString().contains('Cash')) {
             // Payment notification to worker
             await db.insert('notifications', {
@@ -629,7 +596,6 @@ class DatabaseHelper {
               'is_read': 0
             });
 
-            // Payment notification to customer
             await db.insert('notifications', {
               'user_id': booking['user_id'],
               'title': 'Payment Completed',
@@ -665,7 +631,6 @@ class DatabaseHelper {
       final providerFee = (booking['provider_fee'] as num?)?.toDouble() ?? 0.0;
       final netEarnings = basePay - providerFee;
 
-      // Payout notification to worker
       await db.insert('notifications', {
         'user_id': booking['worker_id'],
         'title': 'Payment Received',
@@ -674,7 +639,6 @@ class DatabaseHelper {
         'is_read': 0
       });
 
-      // Platform charge notification to worker
       if (providerFee > 0) {
         await db.insert('notifications', {
           'user_id': booking['worker_id'],
@@ -685,7 +649,6 @@ class DatabaseHelper {
         });
       }
 
-      // Receipt notification to customer
       await db.insert('notifications', {
         'user_id': booking['user_id'],
         'title': 'Payment Completed',
@@ -718,7 +681,6 @@ class DatabaseHelper {
       final providerFee = (booking['provider_fee'] as num?)?.toDouble() ?? 0.0;
       final netEarnings = basePay - providerFee;
 
-      // Payout notification to worker
       await db.insert('notifications', {
         'user_id': booking['worker_id'],
         'title': 'Payment Confirmed',
@@ -727,7 +689,6 @@ class DatabaseHelper {
         'is_read': 0
       });
 
-      // Platform charge notification to worker
       if (providerFee > 0) {
         await db.insert('notifications', {
           'user_id': booking['worker_id'],
@@ -738,7 +699,6 @@ class DatabaseHelper {
         });
       }
 
-      // Receipt notification to customer
       await db.insert('notifications', {
         'user_id': booking['user_id'],
         'title': 'Payment Completed',
@@ -759,7 +719,6 @@ class DatabaseHelper {
     );
   }
 
-  // Chats & Inbox Queries
   Future<List<Map<String, dynamic>>> getMessagesBetween(int userA, int userB) async {
     final db = await instance.database;
     return await db.query(
@@ -816,7 +775,6 @@ class DatabaseHelper {
     for (var row in result) {
       final contactId = row['contact_id'] as int;
       
-      // Fetch details of contact (including profile_picture)
       String contactName = '';
       String contactRole = '';
       String contactProfilePic = 'default';
@@ -835,7 +793,6 @@ class DatabaseHelper {
         contactProfilePic = contactUser.first['profile_picture'] as String? ?? 'default';
       }
 
-      // Count unread messages from contactId to userId
       final unreadResult = await db.rawQuery('''
         SELECT COUNT(*) as count 
         FROM messages 
@@ -866,12 +823,10 @@ class DatabaseHelper {
       }
     }
 
-    // Sort inbox list by timestamp desc
     inboxList.sort((a, b) => (b['timestamp'] as int).compareTo(a['timestamp'] as int));
     return inboxList;
   }
 
-  // Notifications
   Future<List<Map<String, dynamic>>> getNotificationsFor(int userId) async {
     final db = await instance.database;
     return await db.query('notifications', where: 'user_id = ?', whereArgs: [userId], orderBy: 'timestamp DESC');
@@ -882,7 +837,6 @@ class DatabaseHelper {
     await db.update('notifications', {'is_read': 1}, where: 'user_id = ?', whereArgs: [userId]);
   }
 
-  // --- PASSWORD RESET ---
   Future<bool> resetPassword(String phone, String newPassword) async {
     final db = await instance.database;
     final hashedPassword = hashPassword(newPassword);
@@ -895,7 +849,6 @@ class DatabaseHelper {
     return count > 0;
   }
 
-  // --- USER CARDS CRUD ---
   Future<List<Map<String, dynamic>>> getCardsForUser(int userId) async {
     final db = await instance.database;
     return await db.query('user_cards', where: 'user_id = ?', whereArgs: [userId]);
@@ -911,7 +864,6 @@ class DatabaseHelper {
     return await db.delete('user_cards', where: 'id = ?', whereArgs: [cardId]);
   }
 
-  // --- USER ADDRESSES CRUD ---
   Future<List<Map<String, dynamic>>> getAddressesForUser(int userId) async {
     final db = await instance.database;
     return await db.query('user_addresses', where: 'user_id = ?', whereArgs: [userId]);
@@ -932,7 +884,6 @@ class DatabaseHelper {
     return await db.update('user_addresses', address, where: 'id = ?', whereArgs: [addressId]);
   }
 
-  // --- REVIEWS CRUD ---
   Future<List<Map<String, dynamic>>> getReviewsForWorker(int workerId) async {
     final db = await instance.database;
     return await db.rawQuery('''
@@ -948,7 +899,7 @@ class DatabaseHelper {
     final db = await instance.database;
     final id = await db.insert('reviews', review);
 
-    // Auto-recalculate worker's average rating and count
+    
     final workerId = review['worker_id'];
     final reviews = await db.query('reviews', columns: ['rating'], where: 'worker_id = ?', whereArgs: [workerId]);
     if (reviews.isNotEmpty) {
@@ -963,7 +914,7 @@ class DatabaseHelper {
       }, where: 'user_id = ?', whereArgs: [workerId]);
     }
 
-    // Auto-create notification for worker
+    
     await db.insert('notifications', {
       'user_id': workerId,
       'title': 'New Rating & Review',
@@ -975,7 +926,7 @@ class DatabaseHelper {
     return id;
   }
 
-  // --- WORKER BANK DETAILS ---
+ 
   Future<void> updateWorkerBankDetails({
     required int userId,
     required String bankName,
@@ -996,10 +947,10 @@ class DatabaseHelper {
     }, where: 'user_id = ?', whereArgs: [userId]);
   }
 
-  // --- ACTIVE SESSION PERSISTENCE ---
+  
   Future<void> saveActiveSession(int userId) async {
     final db = await instance.database;
-    await db.delete('active_session'); // Clear any previous session
+    await db.delete('active_session'); 
     await db.insert('active_session', {'user_id': userId});
   }
 
@@ -1056,7 +1007,7 @@ class DatabaseHelper {
     );
   }
 
-  // --- ADMIN HELPER QUERIES ---
+
 
   Future<List<Map<String, dynamic>>> getAllUsers() async {
     final db = await instance.database;
@@ -1109,7 +1060,7 @@ class DatabaseHelper {
   Future<void> deleteUser(int userId) async {
     final db = await instance.database;
     await db.delete('users', where: 'id = ?', whereArgs: [userId]);
-    // Cascade deletes handle references in sub-tables automatically
+  
   }
 
   Future<List<Map<String, dynamic>>> getAllBookings() async {
@@ -1138,7 +1089,7 @@ class DatabaseHelper {
     ''');
   }
 
-  // --- SERVICE MANAGEMENT HELPER QUERIES ---
+
 
   Future<List<Map<String, dynamic>>> getServices() async {
     final db = await instance.database;

@@ -524,7 +524,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                                     return;
                                   }
 
-                                  // Validation check: Base Location, Travel Radius, Experience, Rate are mandatory and must follow numeric rules
+
                                   for (var service in _serviceDetails.keys) {
                                     final loc = _locationControllers[service]?.text.trim() ?? '';
                                     final rad = _radiusControllers[service]?.text.trim() ?? '';
@@ -541,7 +541,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                                       return;
                                     }
 
-                                    // Validate Experience (number only)
+
                                     final expClean = exp.toLowerCase().replaceAll('years', '').replaceAll('year', '').trim();
                                     final isExpNumeric = RegExp(r'^\d+$').hasMatch(expClean);
                                     if (!isExpNumeric) {
@@ -554,7 +554,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                                       return;
                                     }
 
-                                    // Validate Travel Radius (number only)
+
                                     final radClean = rad.toLowerCase().replaceAll('km', '').trim();
                                     final isRadNumeric = RegExp(r'^\d+$').hasMatch(radClean);
                                     if (!isRadNumeric || radClean == '0') {
@@ -567,7 +567,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                                       return;
                                     }
 
-                                    // Validate Pricing Rate (number only)
+
                                     final rateClean = rate.toLowerCase()
                                         .replaceAll('lkr/hr', '')
                                         .replaceAll('lkr', '')
@@ -602,7 +602,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                                         _locationControllers[service]!.text = rawLoc;
                                       }
 
-                                      // Format Experience
+
                                       final expClean = _experienceControllers[service]!.text.toLowerCase()
                                           .replaceAll('years', '')
                                           .replaceAll('year', '')
@@ -611,14 +611,14 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                                       final formattedExp = intValue == 1 ? "$intValue Year" : "$intValue Years";
                                       _experienceControllers[service]!.text = formattedExp;
 
-                                      // Format Travel Radius
+
                                       final radClean = _radiusControllers[service]!.text.toLowerCase()
                                           .replaceAll('km', '')
                                           .trim();
                                       final formattedRad = "$radClean km";
                                       _radiusControllers[service]!.text = formattedRad;
 
-                                      // Format Pricing Rate
+
                                       final rateClean = _rateControllers[service]!.text.toLowerCase()
                                           .replaceAll('lkr/hr', '')
                                           .replaceAll('lkr', '')
@@ -639,7 +639,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                                     }
                                   });
 
-                                  // Update SQLite
+
                                   await DatabaseHelper.instance.updateWorkerDetails(
                                     userId: SessionManager.userId,
                                     name: _nameController.text.trim(),

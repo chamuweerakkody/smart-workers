@@ -161,7 +161,7 @@ class _ProviderTasksState extends State<ProviderTasks> {
                         }
                       }).toList();
 
-                      // Date/Time Parsing Helper for sorting
+
                       DateTime parseBookingDateTime(Map<String, dynamic> b) {
                         try {
                           final dateStr = b['date'] ?? '';
@@ -174,10 +174,10 @@ class _ProviderTasksState extends State<ProviderTasks> {
                       }
 
                       if (selectedIndex == 0 || selectedIndex == 1) {
-                        // Upcoming / Ongoing: Sort ascending (soonest/most urgent first at the top)
+
                         filteredTasks.sort((a, b) => parseBookingDateTime(a).compareTo(parseBookingDateTime(b)));
                       } else {
-                        // Completed / Cancelled: Sort descending (latest first)
+
                         filteredTasks.sort((a, b) => parseBookingDateTime(b).compareTo(parseBookingDateTime(a)));
                       }
 
@@ -507,7 +507,7 @@ class TaskCard extends StatelessWidget {
     } else if (status == "CANCELLED") {
       statusColor = Colors.red;
     } else {
-      // ACCEPTED or PENDING
+
       statusColor = Colors.blue;
       buttonText = "Start Job";
     }
@@ -639,7 +639,7 @@ class TaskCard extends StatelessWidget {
                 }
               ),
             ),
-          // Add Extra Time button — only visible when job is actively ongoing
+
           if (status == "STARTED") ...[
             const SizedBox(height: 10),
             Center(

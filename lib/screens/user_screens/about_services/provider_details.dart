@@ -34,7 +34,7 @@ class _ProviderDetailsState extends State<ProviderDetails> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
 
-  // User input states
+
   String selectedDate = "Select Date";
   String selectedTime = "Select Start Time";
   String selectedEndTime = "Select End Time";
@@ -108,7 +108,7 @@ class _ProviderDetailsState extends State<ProviderDetails> {
 
     final db = await DatabaseHelper.instance.database;
 
-    // Check daily limit of 10 appointments (excluding cancelled ones)
+
     final List<Map<String, dynamic>> dailyBookings = await db.query(
       'bookings',
       where: 'worker_id = ? AND booking_date = ? AND status != ?',
@@ -139,7 +139,7 @@ class _ProviderDetailsState extends State<ProviderDetails> {
     int selectedEnd = endTime.hour * 60 + endTime.minute;
 
     for (var map in maps) {
-      final bookingTime = map['booking_time'] as String; // e.g. "10:00 AM - 12:00 PM (2.0 hrs)"
+      final bookingTime = map['booking_time'] as String;
       final parts = bookingTime.split(' - ');
       if (parts.length >= 2) {
         final startStr = parts[0].trim();
@@ -151,7 +151,7 @@ class _ProviderDetailsState extends State<ProviderDetails> {
         int existingStart = _parseTimeToMinutes(startStr);
         int existingEnd = _parseTimeToMinutes(endStr);
 
-        // Overlap formula: A < D and C < B
+
         if (selectedStart < existingEnd && existingStart < selectedEnd) {
           final serviceName = map['service_name'] ?? 'appointment';
           setModalState(() {
@@ -405,7 +405,7 @@ class _ProviderDetailsState extends State<ProviderDetails> {
 
     if (!mounted) return;
 
-    // Show Success Dialog
+
     _showBookingRegisteredDialog(
       context: context,
       paymentMethod: paymentMethod,
@@ -885,7 +885,7 @@ class _ProviderDetailsState extends State<ProviderDetails> {
                                            ),
                                          ),
 
-                                         // Start Time
+                                         
                                          InkWell(
                                            onTap: () {
                                              TimePickerHelper.showTimePickerDialog(
@@ -911,7 +911,7 @@ class _ProviderDetailsState extends State<ProviderDetails> {
                                            ),
                                          ),
 
-                                         // End Time
+                                        
                                          InkWell(
                                            onTap: () {
                                              TimePickerHelper.showTimePickerDialog(

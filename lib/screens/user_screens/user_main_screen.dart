@@ -52,14 +52,14 @@ class _UserMainScreenState extends State<UserMainScreen> {
     }
   }
 
-  // trigger when bottom bar item is clicked 
+
   void onItemTapped(int i) {
     setState(() {
       _activeIndex = i;
     });
   }
 
-  // screen list
+
   final List<Widget> _screens = [
     UserHome(),
     UserBookings(),

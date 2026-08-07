@@ -6,8 +6,8 @@ class PaymentMethodsTile extends StatelessWidget {
   const PaymentMethodsTile({
     required this.cardType,
     required this.cardNumber,
-    required this.cardHolder, // New field added
-    required this.expiryDate, // New field added
+    required this.cardHolder,
+    required this.expiryDate, 
     required this.isSelected,
     required this.onTap,
     this.onDelete,

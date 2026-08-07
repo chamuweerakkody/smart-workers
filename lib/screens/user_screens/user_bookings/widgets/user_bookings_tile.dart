@@ -341,10 +341,10 @@ class _UserBookingsTileState extends State<UserBookingsTile> {
                             ),
                           );
 
-                          // Simulate 1.5s delay
+
                           await Future.delayed(const Duration(milliseconds: 1500));
 
-                          // Dismiss loading spinner
+
                           if (sheetContext.mounted) Navigator.pop(sheetContext);
 
                           final cardNumber = selectedPaymentCard!['card_number'] as String;
@@ -364,7 +364,7 @@ class _UserBookingsTileState extends State<UserBookingsTile> {
                             return;
                           }
 
-                          // Execute payment completion in SQLite
+
                           final updatedPayment = "$priceStr (Paid)";
                           await DatabaseHelper.instance.completeCardPayment(widget.booking['id'], updatedPayment);
 
@@ -374,8 +374,8 @@ class _UserBookingsTileState extends State<UserBookingsTile> {
                               isSuccess: true,
                               amount: totalAmount,
                               onClosed: () {
-                                Navigator.pop(sheetContext); // Close payment sheet
-                                widget.onReviewSubmitted(); // Refresh parent widget state
+                                Navigator.pop(sheetContext); 
+                                widget.onReviewSubmitted(); 
                               },
                             );
                           }
@@ -1019,7 +1019,7 @@ class _UserBookingsTileState extends State<UserBookingsTile> {
                 textColor: statusColor,
                 status: status == 'PENDING' ? 'PENDING' : ((status == 'STARTED' || status == 'UNPAID') ? 'ONGOING' : status),
               ),
-              // Text Worker Chat Link
+           
               InkWell(
                 onTap: () {
                   Navigator.push(
@@ -1079,7 +1079,7 @@ class _UserBookingsTileState extends State<UserBookingsTile> {
                   ),
                 ),
               ),
-              // Rating Trigger Button
+             
               if (status == 'COMPLETED' && !_loadingReviewStatus && !_hasReviewed) ...[
                 InkWell(
                   onTap: () => _showReviewDialog(context),
@@ -1099,7 +1099,7 @@ class _UserBookingsTileState extends State<UserBookingsTile> {
                   ),
                 ),
               ],
-              // Payment Trigger Button when UNPAID
+            
               if (status == 'UNPAID') ...[
                 if (price.toString().contains('Card') && !price.toString().contains('(Paid)')) ...[
                   InkWell(
@@ -1191,7 +1191,7 @@ class _UserBookingsTileState extends State<UserBookingsTile> {
                   ),
                 ],
               ],
-              // Cancellation Trigger
+        
               if (status == 'PENDING' || status == 'ACCEPTED') ...[
                 CancelButton(
                   onTap: widget.onCancel,

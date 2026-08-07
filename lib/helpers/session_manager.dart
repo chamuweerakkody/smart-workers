@@ -5,7 +5,7 @@ class SessionManager {
 
   static void setCurrentUser(Map<String, dynamic> user) {
     _currentUser = Map<String, dynamic>.from(user);
-    // Persist session to SQLite database offline
+    
     DatabaseHelper.instance.saveActiveSession(user['id']);
   }
 
@@ -50,7 +50,7 @@ class SessionManager {
 
   static void logout() {
     _currentUser = null;
-    // Clear session from SQLite database offline
+
     DatabaseHelper.instance.clearActiveSession();
   }
 
@@ -62,7 +62,7 @@ class SessionManager {
         return true;
       }
     } catch (e) {
-      // Handle potential initialization error gracefully
+      //
     }
     return false;
   }
