@@ -841,6 +841,73 @@ class Colors {
 //
 
 
+//cantstarttask
+// Open your lib/screens/provider_screens/provider_tasks/provider_tasks.dart file.
+// Search for the text bool _canCancelBooking. You will find it around Line 472. The method looks like this:
+// dart
+
+
+// bool _canCancelBooking(String bookingDate, String bookingTime) {
+//   ...
+// }
+// Directly below the closing bracket } of the _canCancelBooking method (around Line 483), copy and paste this new helper code:
+// dart
+
+
+//   bool _isBookingTimeReached(String bookingDate, String bookingTime) {
+//     try {
+//       final startStr = bookingTime.split(' - ')[0].trim();
+//       final parsedDate = DateFormat('dd MMM yyyy').parse(bookingDate);
+//       final parsedTime = DateFormat('hh:mm a').parse(startStr);
+//       final bookingStart = DateTime(parsedDate.year, parsedDate.month, parsedDate.day, parsedTime.hour, parsedTime.minute);
+//       final now = DateTime.now();
+      
+//       // Allow starting up to 10 minutes early (recommended)
+//       final earlyBufferStart = bookingStart.subtract(const Duration(minutes: 10));
+//       return now.isAfter(earlyBufferStart);
+//     } catch (e) {
+//       return true;
+//     }
+//   }
+// Step 2: Add validation to the "Start Job" button tap
+// In the same file, search for the text onTap: () {.
+// Locate the one that transitions the job status (around Line 633). It looks like this:
+// dart
+
+
+// onTap: () {
+//   if (status == "ACCEPTED" || status == "PENDING") {
+//     onStatusUpdate("STARTED");
+//   } else if (status == "STARTED") {
+//     onStatusUpdate("UNPAID");
+//   }
+// }
+// Replace that entire block with the following updated version:
+// dart
+
+
+//                 onTap: () {
+//                   if (status == "ACCEPTED" || status == "PENDING") {
+//                     if (!_isBookingTimeReached(date, time)) {
+//                       ScaffoldMessenger.of(context).showSnackBar(
+//                         SnackBar(
+//                           content: Text("Cannot start job yet. Scheduled start time is: $date at ${time.split(' - ')[0]}"),
+//                           backgroundColor: Colors.orange.shade800,
+//                         ),
+//                       );
+//                       return;
+//                     }
+//                     onStatusUpdate("STARTED");
+//                   } else if (status == "STARTED") {
+//                     onStatusUpdate("UNPAID");
+//                   }
+//                 }
+
+
+
+
+
+
 //hashpaymentcard
 //dbhelper
   // Future<void> updateWorkerBankDetails({
